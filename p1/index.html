@@ -1,0 +1,158 @@
+<!doctype html><html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rakitin — P1 Robótica</title><link rel="stylesheet" href="../lib/common.css">
+<style>
+section{height:100vh;position:relative;z-index:3;display:flex;align-items:center;padding:0 clamp(20px,6vw,96px);pointer-events:none}
+section .inner{pointer-events:auto;max-width:560px}
+.stage{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}.stage.on{opacity:1;transform:none}
+.stage .num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue);letter-spacing:.2em}
+.stage h2{font-weight:300;font-size:clamp(30px,3.4vw,48px);letter-spacing:-.02em;margin:14px 0}
+.stage p{color:var(--muted);font-weight:300;line-height:1.6;max-width:24em}
+.hud{position:fixed;right:clamp(20px,4vw,56px);top:50%;transform:translateY(-50%);z-index:4;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(150,203,217,.75);letter-spacing:.12em;line-height:2;text-align:right}
+.hud b{color:#fff;font-weight:400}
+@media (max-width:760px){section{align-items:flex-end;padding-bottom:12vh}.hud{display:none}.vignette{background:linear-gradient(0deg,rgba(8,11,22,.95) 0%,rgba(8,11,22,.55) 40%,transparent 62%)}}
+</style></head><body>
+<canvas class="gl" id="c"></canvas><div class="vignette"></div>
+<header class="nav"><img src="../logo-blanco.svg" alt="Rakitin"><nav><a>Servicios</a><a>Sobre Rakitin</a><a>Eventos</a><a>Contacto</a></nav><span class="lang">ES · EN</span></header>
+<section><div class="inner">
+  <div class="eyebrow">Rakitin Group · México</div>
+  <h1 class="hero">Inteligencia artificial, robótica, ciencia de datos e <em>impresión 3D</em>.</h1>
+  <p class="lead">Convertimos datos en decisiones y decisiones en objetos reales.</p>
+  <div class="ctas"><a class="btn primary" href="#">Hablemos por WhatsApp →</a><a class="btn ghost" href="#">Ver servicios</a></div>
+</div></section>
+<section><div class="inner stage"><div class="num">IMPRESIÓN 3D</div><h2>Capa por capa.</h2><p>Del modelo digital a la pieza física, con precisión de décimas de milímetro.</p></div></section>
+<section><div class="inner stage"><div class="num">ROBÓTICA</div><h2>Automatización precisa.</h2><p>Brazos robóticos que toman, mueven y ensamblan.</p></div></section>
+<section><div class="inner stage"><div class="num">IA + DATOS</div><h2>Todo conectado.</h2><p>Inteligencia artificial y datos coordinando cada paso.</p></div></section>
+<div class="hud" id="hud">CAPA <b id="ly">000</b> / 120<br>BOQUILLA <b>215 °C</b><br>EJE Z <b id="z">0.00</b> MM<br>ESTADO <b id="st">IMPRIMIENDO</b></div>
+<div class="scrollhint" id="hint">Desliza ↓</div><div class="proto-tag">PROTOTIPO P1 · ROBÓTICA</div>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const SNAP=location.search.includes('snap');
+
+import {SVGLoader} from 'three/addons/loaders/SVGLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, mobile=matchMedia('(max-width: 760px)').matches||matchMedia('(pointer: coarse)').matches;
+const BLUE=new THREE.Color('#96CBD9');
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.85;
+renderer.localClippingEnabled=true;renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0b1020');scene.fog=new THREE.Fog('#0b1020',7,16);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.3;
+const camera=new THREE.PerspectiveCamera(30,1,.1,60);
+// lights
+const key=new THREE.SpotLight(0xffffff,22,20,.5,.8,1.6);key.position.set(-2.5,6,3.5);key.target.position.set(.6,0,0);key.castShadow=!mobile;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0005;key.shadow.radius=6;scene.add(key,key.target);
+const rim=new THREE.DirectionalLight(BLUE,2.2);rim.position.set(3,3,-5);scene.add(rim);
+const fill=new THREE.HemisphereLight(0x8fb4d0,0x0b1020,.35);scene.add(fill);
+// floor
+const floor=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.MeshStandardMaterial({color:'#121a30',metalness:.6,roughness:.42}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const ringGeo=new THREE.RingGeometry(1.58,1.6,128);const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:BLUE,transparent:true,opacity:.35,toneMapped:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.003;scene.add(ring);
+// build plate with fine grid
+const gcv=document.createElement('canvas');gcv.width=gcv.height=512;const g=gcv.getContext('2d');g.fillStyle='#0e1428';g.fillRect(0,0,512,512);g.strokeStyle='rgba(150,203,217,.16)';g.lineWidth=1;for(let i=0;i<=512;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,512);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(512,i);g.stroke();}
+const gtex=new THREE.CanvasTexture(gcv);gtex.colorSpace=THREE.SRGBColorSpace;gtex.anisotropy=8;
+const plate=new THREE.Mesh(new THREE.BoxGeometry(2.3,.06,2.3),[0,0,new THREE.MeshStandardMaterial({map:gtex,metalness:.4,roughness:.5}),0,0,0].map(m=>m||new THREE.MeshStandardMaterial({color:'#1b2440',metalness:.85,roughness:.3})));
+plate.position.y=.03;plate.receiveShadow=true;scene.add(plate);
+// logo
+const svg=await new SVGLoader().loadAsync('../isotipo.svg');const shapes=svg.paths.flatMap(p=>SVGLoader.createShapes(p));
+const DEPTH=.22,S=1.4/194;
+const lgeo=new THREE.ExtrudeGeometry(shapes,{depth:DEPTH/S,bevelEnabled:true,bevelThickness:1.2,bevelSize:.8,bevelSegments:3,curveSegments:24});
+lgeo.scale(S,S,S);lgeo.center();lgeo.rotateX(Math.PI/2);lgeo.computeBoundingBox();const bb=lgeo.boundingBox;lgeo.translate(0,-bb.min.y,0);
+const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
+const resin=new THREE.MeshPhysicalMaterial({color:'#c9dde4',metalness:.0,roughness:.32,clearcoat:.8,clearcoatRoughness:.2,sheen:.4,sheenColor:BLUE,clippingPlanes:[clip]});
+resin.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vLy=(modelMatrix*vec4(transformed,1.)).y;').replace('void main() {','varying float vLy;\nvoid main() {');
+ sh.fragmentShader=sh.fragmentShader.replace('void main() {','varying float vLy;\nvoid main() {').replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=.86+.14*smoothstep(.2,.8,abs(fract(vLy*260.)-.5)*2.);');};
+const hot=new THREE.MeshBasicMaterial({color:new THREE.Color('#bfeaf5').multiplyScalar(1.5),side:THREE.BackSide,clippingPlanes:[clip],toneMapped:false});
+const logo=new THREE.Group();const lm=new THREE.Mesh(lgeo,resin);lm.castShadow=true;const lh=new THREE.Mesh(lgeo,hot);logo.add(lm,lh);logo.position.set(0,.06,0);scene.add(logo);
+const blue=new THREE.LineSegments(new THREE.EdgesGeometry(lgeo,25),new THREE.LineBasicMaterial({color:BLUE,transparent:true,opacity:.4,toneMapped:false}));logo.add(blue);
+const H=bb.max.y-bb.min.y;
+// outline path for nozzle
+const outline=shapes[0].getSpacedPoints(400).map(p=>{const v=new THREE.Vector3(p.x,0,p.y);return v;});
+{const cx=(bb.min.x+bb.max.x)/2;} // centered already in geo; recompute same transform for points
+const tmpG=new THREE.BufferGeometry().setFromPoints(shapes[0].getSpacedPoints(400).map(p=>new THREE.Vector3(p.x,p.y,0)));
+// nozzle
+const metal=new THREE.MeshPhysicalMaterial({color:'#2a3350',metalness:1,roughness:.25,clearcoat:.5});
+const nozzle=new THREE.Group();const nb=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.34,48),metal);nb.position.y=.36;
+const nc=new THREE.Mesh(new THREE.ConeGeometry(.07,.16,48),new THREE.MeshPhysicalMaterial({color:'#c9a46a',metalness:1,roughness:.2}));nc.rotation.x=Math.PI;nc.position.y=.11;
+const nr=new THREE.Mesh(new THREE.TorusGeometry(.135,.008,12,64),new THREE.MeshBasicMaterial({color:BLUE,toneMapped:false}));nr.rotation.x=Math.PI/2;nr.position.y=.25;
+const tip=new THREE.Mesh(new THREE.SphereGeometry(.018,16,16),new THREE.MeshBasicMaterial({color:new THREE.Color('#e6fbff').multiplyScalar(3),toneMapped:false}));
+const nl=new THREE.PointLight(BLUE,2.5,1.4,2);nl.position.y=.02;
+const rod=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,4,12),metal);rod.position.y=2.53;
+nozzle.add(nb,nc,nr,tip,nl);scene.add(nozzle);
+// robot arm (cobot style)
+const shell=new THREE.MeshPhysicalMaterial({color:'#e9edf1',metalness:0,roughness:.38,clearcoat:.6,clearcoatRoughness:.25});
+const dark=new THREE.MeshPhysicalMaterial({color:'#1c2236',metalness:.7,roughness:.35});
+const accent=new THREE.MeshBasicMaterial({color:BLUE,toneMapped:false});
+function joint(r,w){const gj=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,48),shell);c.rotation.z=Math.PI/2;const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.72,r*.72,w+.012,48),dark);cap.rotation.z=Math.PI/2;
+ const ac=new THREE.Mesh(new THREE.TorusGeometry(r*.78,.006,8,64),accent);ac.rotation.y=Math.PI/2;ac.position.x=w/2+.007;const ac2=ac.clone();ac2.position.x=-w/2-.007;gj.add(c,cap,ac,ac2);gj.traverse(o=>o.castShadow=true);return gj;}
+function link(len,r0,r1){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,len,48,1),shell);m.rotation.x=Math.PI/2;m.position.z=len/2;m.castShadow=true;return m;}
+const L1=1.5,L2=1.3,W=.42;
+const armBase=new THREE.Group();armBase.position.set(1.45,0,-1.25);scene.add(armBase);
+const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.16,64),dark);pedestal.position.y=.08;pedestal.castShadow=true;armBase.add(pedestal);
+const yawG=new THREE.Group();armBase.add(yawG);
+const col=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,.5,48),shell);col.position.y=.41;col.castShadow=true;yawG.add(col);
+const colRing=new THREE.Mesh(new THREE.TorusGeometry(.2,.006,8,64),accent);colRing.rotation.x=Math.PI/2;colRing.position.y=.2;yawG.add(colRing);
+const SH_Y=.78;const shG=new THREE.Group();shG.position.y=SH_Y;yawG.add(shG);shG.add(joint(.2,.34));shG.add(link(L1,.15,.12));
+const elG=new THREE.Group();elG.position.z=L1;shG.add(elG);elG.add(joint(.16,.3));elG.add(link(L2,.12,.09));
+const wrG=new THREE.Group();wrG.position.z=L2;elG.add(wrG);wrG.add(joint(.11,.24));const wl=link(W,.08,.07);wrG.add(wl);
+const grip=new THREE.Group();grip.position.z=W;wrG.add(grip);
+const gb=new THREE.Mesh(new THREE.BoxGeometry(.26,.08,.06),dark);gb.position.z=.03;grip.add(gb);
+const f1=new THREE.Mesh(new THREE.BoxGeometry(.025,.06,.16),dark),f2=f1.clone();f1.position.set(.1,0,.12);f2.position.set(-.1,0,.12);grip.add(f1,f2);
+const gp=new THREE.Object3D();gp.position.z=.17;grip.add(gp);
+const glight=new THREE.Mesh(new THREE.TorusGeometry(.075,.005,8,48),accent);glight.position.z=.001;wrG.add(glight);glight.position.z=W-.005;
+function ik(T){ // T: world target of grip point (gripper pointing down)
+ const local=armBase.worldToLocal(T.clone());local.y+=W+.17; const dx=local.x,dz=local.z,dy=local.y-SH_Y;
+ const yaw=Math.atan2(dx,dz);const r=Math.hypot(dx,dz),D=Math.min(Math.hypot(r,dy),L1+L2-.001);
+ const e=Math.acos(THREE.MathUtils.clamp((D*D-L1*L1-L2*L2)/(2*L1*L2),-1,1));const a=Math.atan2(dy,r)+Math.atan2(L2*Math.sin(e),L1+L2*Math.cos(e));
+ yawG.rotation.y=yaw;shG.rotation.x=-a;elG.rotation.x=e;wrG.rotation.x=Math.PI/2+(a-e)-(a)+a-a; wrG.rotation.x=Math.PI/2-(a-e)*-1*-1; }
+// wrist fix (absolute -90deg): relative elevation = -PI/2-(a-e) => rotation.x = PI/2+(a-e)
+function ik2(T){ik(T);const a=-shG.rotation.x,e=elG.rotation.x;wrG.rotation.x=Math.PI/2+(a-e);}
+// camera & layout
+let lookBias=new THREE.Vector3();
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();composer&&composer.setSize(innerWidth,innerHeight);}
+let composer=null;
+if(!mobile){composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.5,.45,1.05));composer.addPass(new OutputPass());}
+addEventListener('resize',resize);resize();
+const mouse=new THREE.Vector2(),mt=new THREE.Vector2();addEventListener('pointermove',e=>mt.set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5));
+let target=0,cur=0;const stages=[...document.querySelectorAll('.stage')];
+function onScroll(){const max=document.documentElement.scrollHeight-innerHeight;target=max>0?scrollY/max:0;const idx=Math.round(target*3);stages.forEach((s,i)=>s.classList.toggle('on',i+1===idx));document.getElementById('hint').style.opacity=target>.02?0:1;}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const ss=(a,b,x)=>{const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const L=(a,b,t)=>a.clone().lerp(b,t);
+const REST=new THREE.Vector3(.85,.95,-.15),ABOVE=new THREE.Vector3(0,.95,0),GRIP=new THREE.Vector3(0,.06+H*.55,0),PRESENT=new THREE.Vector3(.35,1.3,.1);
+let attached=false;const logoHome=logo.position.clone();
+const t0=performance.now();const ly=document.getElementById('ly'),zz=document.getElementById('z'),st=document.getElementById('st');
+function frame(now){const t=reduce?0:(now-t0)/1000;cur+=(target-cur)*(reduce||SNAP?1:.08);const p=reduce?1:cur;
+ const intro=reduce?1:ss(0,3,t)*.18;const printF=Math.max(intro,ss(.02,.5,p));
+ clip.constant=.06+printF*H+.0005;const layerY=.06+printF*H;
+ blue.material.opacity=.4*(1-ss(.45,.55,p));
+ // nozzle: trace outline
+ const k=(t*60)%400|0;const pt=tmpG.attributes.position;const lx=pt.getX(k)*S,lz=pt.getY(k)*S;
+ const cxo=(bb.min.x+bb.max.x)/2;
+ nozzle.position.set(lx-(svgCenter.x),layerY+.0,lz-(svgCenter.y));
+ const away=ss(.5,.58,p);nozzle.position.y+=away*1.6;nozzle.visible=away<.99;nl.intensity=2.5*(1-away);tip.visible=printF<.999;
+ // arm
+ let T;const g1=ss(.56,.68,p),g2=ss(.68,.76,p),g3=ss(.8,.97,p);
+ if(p<.68)T=L(REST,ABOVE,g1);else if(p<.8)T=L(ABOVE,GRIP,g2);else T=L(GRIP,PRESENT,g3);
+ if(p>=.76&&p<.8)T=GRIP.clone();
+ if(!reduce){T.y+=Math.sin(t*1.3)*.015*(1-g1);}
+ if(reduce){T=PRESENT.clone();}
+ ik2(T);
+ const close=ss(.74,.78,p)||(reduce?1:0);f1.position.x=.1-close*.035;f2.position.x=-.1+close*.035;
+ const holdF=reduce?1:ss(.78,.8,p);
+ if(holdF>0){scene.updateMatrixWorld();const gw=new THREE.Vector3();gp.getWorldPosition(gw);logo.position.set(gw.x,gw.y-H*.55,gw.z);logo.rotation.x=ss(.82,.97,p)*Math.PI/2*.92;logo.rotation.y=ss(.82,.97,p)*-.35;}
+ else{logo.position.copy(logoHome);logo.rotation.set(0,0,0);}
+ if(holdF>0)clip.constant=100;
+ // camera
+ mouse.lerp(mt,.05);
+ const c0=mobile?new THREE.Vector3(.3,4.6,10.5):new THREE.Vector3(-.4,3.0,6.8),c1=mobile?new THREE.Vector3(.3,3.6,11):new THREE.Vector3(-.7,2.1,7.4);
+ const camP=L(c0,c1,ss(.45,1,p));camP.x+=mouse.x*.6+Math.sin(t*.1)*.15;camP.y+=-mouse.y*.3;camera.position.copy(camP);
+ const look=L(mobile?new THREE.Vector3(.35,-.9,-.3):new THREE.Vector3(-.75,.55,-.3),mobile?new THREE.Vector3(.35,-.5,-.3):new THREE.Vector3(-.7,.95,-.3),ss(.45,1,p));camera.lookAt(look);
+ ly.textContent=String(Math.round(printF*120)).padStart(3,'0');zz.textContent=(printF*H*1000/ (1.4)*.1).toFixed(2);st.textContent=p<.5?'IMPRIMIENDO':p<.8?'RECOGIENDO':'ENTREGADO';
+ composer?composer.render():renderer.render(scene,camera);requestAnimationFrame(frame);}
+// svg center offset (geometry centered in x/z): compute from tmpG bbox
+tmpG.computeBoundingBox();const tb=tmpG.boundingBox;const svgCenter={x:(tb.min.x+tb.max.x)/2*S,y:(tb.min.y+tb.max.y)/2*S};
+requestAnimationFrame(frame);
+</script></body></html>
