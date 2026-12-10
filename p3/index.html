@@ -31,7 +31,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, mobile=matc
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
 const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-const L=new THREE.TextureLoader();const tex=await Promise.all(['robot','data','print'].map(n=>L.loadAsync('../assets/'+n+'.jpg')));
+const L=new THREE.TextureLoader();const tex=await Promise.all(['robot','data','print'].map(n=>L.loadAsync('../assets/'+n+'.svg')));
 tex.forEach(t=>{t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearFilter;});
 const U={uA:{value:tex[0]},uB:{value:tex[1]},uF:{value:0},uT:{value:0},uRes:{value:new THREE.Vector2()},uImg:{value:new THREE.Vector2(1280,720)},
  uMouse:{value:new THREE.Vector2(.5,.5)},uMV:{value:0},uVel:{value:0},uFocus:{value:mobile?.72:.5},uSeed:{value:0}};
