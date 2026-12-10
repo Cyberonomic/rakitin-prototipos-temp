@@ -1,0 +1,122 @@
+<!doctype html><html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rakitin — P2 Partículas</title><link rel="stylesheet" href="../lib/common.css">
+<style>
+section{height:100vh;position:relative;z-index:3;display:flex;align-items:center;padding:0 clamp(20px,6vw,96px);pointer-events:none}
+section .inner{pointer-events:auto;max-width:560px}
+.stage{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}
+.stage.on{opacity:1;transform:none}
+.stage .num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue);letter-spacing:.2em}
+.stage h2{font-weight:300;font-size:clamp(30px,3.6vw,52px);letter-spacing:-.02em;margin:14px 0 14px}
+.stage p{color:var(--muted);font-weight:300;line-height:1.6;max-width:26em}
+.progress{position:fixed;left:clamp(20px,6vw,96px);bottom:30px;z-index:6;display:flex;gap:8px}
+.progress i{width:34px;height:2px;background:rgba(242,242,242,.15);display:block;overflow:hidden}
+.progress i b{display:block;height:100%;width:0;background:var(--blue)}
+@media (max-width:760px){section{align-items:flex-end;padding-bottom:16vh}h1.hero{font-size:34px}}
+</style></head><body>
+<canvas class="gl" id="c"></canvas><div class="vignette"></div>
+<header class="nav"><img src="../logo-blanco.svg" alt="Rakitin"><nav><a>Servicios</a><a>Sobre Rakitin</a><a>Eventos</a><a>Contacto</a></nav><span class="lang">ES · EN</span></header>
+<section><div class="inner">
+  <div class="eyebrow">Rakitin Group · México</div>
+  <h1 class="hero">Inteligencia artificial, robótica, ciencia de datos e <em>impresión 3D</em>.</h1>
+  <p class="lead">Convertimos datos en decisiones y decisiones en objetos reales.</p>
+  <div class="ctas"><a class="btn primary" href="#">Hablemos por WhatsApp →</a><a class="btn ghost" href="#">Ver servicios</a></div>
+</div></section>
+<section><div class="inner stage"><div class="num">01 / IA</div><h2>Inteligencia artificial</h2><p>Modelos que aprenden de tu operación y automatizan decisiones.</p></div></section>
+<section><div class="inner stage"><div class="num">02 / ROBÓTICA</div><h2>Robótica</h2><p>Automatización física: del prototipo a la celda de trabajo.</p></div></section>
+<section><div class="inner stage"><div class="num">03 / DATOS</div><h2>Ciencia de datos</h2><p>Del dato disperso al indicador que mueve el negocio.</p></div></section>
+<section><div class="inner stage"><div class="num">04 / IMPRESIÓN 3D</div><h2>Impresión 3D</h2><p>Capa por capa, de la idea a la pieza en tus manos.</p></div></section>
+<section><div class="inner stage"><div class="num">RAKITIN</div><h2>Todo en un mismo equipo.</h2><p>Tecnología aplicada, desde México para el mundo.</p></div></section>
+<div class="progress" id="prog"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+<div class="scrollhint" id="hint">Desliza ↓</div><div class="proto-tag">PROTOTIPO P2 · PARTÍCULAS</div>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const SNAP=location.search.includes('snap');
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 760px)').matches || matchMedia('(pointer: coarse)').matches;
+const N = mobile ? 9000 : 26000;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:false, alpha:false, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile?1.5:2));
+renderer.setClearColor(0x0d1224);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, .1, 100); camera.position.set(0,0,7.2);
+const group = new THREE.Group(); scene.add(group);
+const R = Math.random, gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+// ---- shape generators (unit ~ fits in 3x3)
+function neural(){ const a=new Float32Array(N*3); const layers=[4,7,9,7,3]; const nodes=[];
+  layers.forEach((n,li)=>{for(let i=0;i<n;i++){nodes.push({l:li,p:new THREE.Vector3((li-2)*0.85,(i-(n-1)/2)*0.32,(R()-.5)*0.5)})}});
+  const edges=[];for(const a1 of nodes)for(const b of nodes)if(b.l===a1.l+1)edges.push([a1.p,b.p]);
+  for(let i=0;i<N;i++){let p; if(R()<.32){const n=nodes[(R()*nodes.length)|0].p;p=n.clone().add(new THREE.Vector3(gauss(),gauss(),gauss()).multiplyScalar(.035));}
+    else{const e=edges[(R()*edges.length)|0];p=e[0].clone().lerp(e[1],R());p.x+=gauss()*.006;p.y+=gauss()*.006;}
+    a.set([p.x,p.y,p.z],i*3);} return a;}
+function arm(){ const a=new Float32Array(N*3); // sleek arm: base, two links, wrist, gripper
+  const segs=[[[-.2,-1.45,0],[-.2,-1.2,0],.55],[[-.2,-1.2,0],[-.2,-.9,0],.32],[[-.2,-.9,0],[.45,.45,0],.17],[[.45,.45,0],[1.25,.05,0],.13],[[1.25,.05,0],[1.35,-.3,0],.09],[[1.3,-.3,.07],[1.42,-.62,.07],.03],[[1.4,-.3,-.07],[1.52,-.62,-.07],.03]];
+  const joints=[[[-.2,-.9,0],.24],[[.45,.45,0],.2],[[1.25,.05,0],.15]];
+  const w=segs.map(s=>new THREE.Vector3(...s[0]).distanceTo(new THREE.Vector3(...s[1]))*s[2]*2+.05);const wt=w.reduce((x,y)=>x+y)+joints.length*.12;
+  const tmp=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+  for(let i=0;i<N;i++){let p; let r=R()*wt;
+    if(r>wt-joints.length*.12){const j=joints[(R()*joints.length)|0];p=new THREE.Vector3(gauss(),gauss(),gauss()).normalize().multiplyScalar(j[1]).add(new THREE.Vector3(...j[0]));}
+    else{let k=0;while(r>w[k]&&k<w.length-1){r-=w[k];k++;}const s=segs[k],A=new THREE.Vector3(...s[0]),B=new THREE.Vector3(...s[1]);
+      const d=B.clone().sub(A),t=R();const ax=d.clone().normalize();let n1=tmp.copy(up).cross(ax);if(n1.lengthSq()<1e-4)n1.set(1,0,0);n1.normalize();const n2=ax.clone().cross(n1);
+      const th=R()*6.283;const rad=s[2]*(k==2||k==3?(1-.25*t):1);p=A.clone().add(d.multiplyScalar(t)).add(n1.multiplyScalar(Math.cos(th)*rad)).add(n2.multiplyScalar(Math.sin(th)*rad));}
+    a.set([p.x-.4,p.y+.35,p.z],i*3);} return a;}
+function wave(){ const a=new Float32Array(N*3); const side=Math.ceil(Math.sqrt(N*0.85));
+  for(let i=0;i<N;i++){ if(i<side*side&&i<N*0.85){const gx=i%side/side,gz=Math.floor(i/side)/side;const x=(gx-.5)*4.4,z=(gz-.5)*3.2;
+    const y=Math.sin(x*1.4+z*.8)*.28+Math.cos(z*2.1-x*.5)*.18-.15;a.set([x,y,z],i*3);}
+    else a.set([gauss()*1.4,gauss()*.7+.4,gauss()*1.0],i*3);} return a;}
+function vase(){ const a=new Float32Array(N*3); const L=46;
+  for(let i=0;i<N;i++){const li=(R()*L)|0;const y=li/L*2.6-1.3;const r=.55+.32*Math.sin(y*2.1+.6)+.05*Math.sin(y*14);
+    const th=R()*6.283;const tw=y*.6;const rr=r*(1+.04*Math.sin(th*6+tw*4));
+    a.set([Math.cos(th)*rr,y+(R()-.5)*.012,Math.sin(th)*rr],i*3);} return a;}
+async function logo(){ const img=new Image(); img.src='../isotipo.svg'; await img.decode();
+  const S=400,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
+  const sc=S*.9/Math.max(img.width||194,img.height||178);const w=(img.width||194)*sc,h=(img.height||178)*sc;g.drawImage(img,(S-w)/2,(S-h)/2,w,h);
+  const d=g.getImageData(0,0,S,S).data;const pts=[];for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(d[(y*S+x)*4+3]>140)pts.push([x,y]);
+  const a=new Float32Array(N*3);for(let i=0;i<N;i++){const p=pts[(R()*pts.length)|0];a.set([(p[0]+R()-S/2)/S*3.1,-(p[1]+R()-S/2)/S*3.1,(R()-.5)*.14],i*3);}return a;}
+function cloud(){const a=new Float32Array(N*3);for(let i=0;i<N;i++){const v=new THREE.Vector3(gauss(),gauss(),gauss()).normalize().multiplyScalar(2.2+R()*2.5);a.set([v.x,v.y,v.z],i*3);}return a;}
+const shapes=[cloud(),neural(),arm(),wave(),vase(),await logo()];
+const geo=new THREE.BufferGeometry();
+shapes.forEach((s,i)=>geo.setAttribute(i?'p'+i:'position',new THREE.BufferAttribute(s,3)));
+const rnd=new Float32Array(N);for(let i=0;i<N;i++)rnd[i]=R();geo.setAttribute('rnd',new THREE.BufferAttribute(rnd,1));
+const uni={uM:{value:0},uT:{value:0},uMouse:{value:new THREE.Vector3(99,99,0)},uPR:{value:renderer.getPixelRatio()},uSize:{value:mobile?2.6:2.4}};
+const mat=new THREE.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+vertexShader:`attribute vec3 p1,p2,p3,p4,p5;attribute float rnd;uniform float uM,uT,uPR,uSize;uniform vec3 uMouse;varying float vA;varying vec3 vC;
+vec3 S(float k){ if(k<.5)return position; if(k<1.5)return p1; if(k<2.5)return p2; if(k<3.5)return p3; if(k<4.5)return p4; return p5;}
+vec3 hash3(float n){return fract(sin(vec3(n,n+1.3,n+2.7))*43758.5453)-.5;}
+void main(){ float k=floor(uM); float f=uM-k; float d=rnd*.35; float ff=smoothstep(d,d+.65,f);
+ vec3 A=S(k),B=S(min(k+1.,5.)); vec3 p=mix(A,B,ff);
+ float burst=sin(ff*3.14159); p+=hash3(rnd*91.7)*burst*1.6*(.4+rnd);
+ p+=vec3(sin(uT*.7+rnd*40.)*.012,cos(uT*.6+rnd*30.)*.012,sin(uT*.5+rnd*20.)*.012)*(1.+burst*8.);
+ vec4 wp=modelMatrix*vec4(p,1.); vec3 dm=wp.xyz-uMouse; float dist=length(dm.xy); wp.xy+=normalize(dm.xy+1e-4)*exp(-dist*dist*5.)*.35;
+ vec4 mv=viewMatrix*wp; gl_Position=projectionMatrix*mv;
+ gl_PointSize=uSize*uPR*(.6+rnd*.9)*(6./-mv.z);
+ vA=.55+.45*rnd; vA*=smoothstep(14.,4.,-mv.z);
+ vC=mix(vec3(.25,.45,.75),vec3(.59,.8,.85),rnd); vC=mix(vC,vec3(1.),step(.94,rnd)*.8+burst*.15);}`,
+fragmentShader:`varying float vA;varying vec3 vC;void main(){vec2 c=gl_PointCoord-.5;float d=length(c);if(d>.5)discard;float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vC*a*vA*1.25,1.);}`});
+const pts=new THREE.Points(geo,mat);group.add(pts);
+// faint floor grid of dots for depth
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  group.position.set(mobile?0:1.35,mobile?1.25:0,0); group.scale.setScalar(mobile?.62:1);}
+addEventListener('resize',resize);resize();
+const mouse=new THREE.Vector2(0,0),mt=new THREE.Vector2(0,0);const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),hit=new THREE.Vector3();
+addEventListener('pointermove',e=>{mt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mt,camera);if(ray.ray.intersectPlane(plane,hit))uni.uMouse.value.copy(hit);});
+const stages=[...document.querySelectorAll('.stage')],bars=[...document.querySelectorAll('#prog b')];
+let target=0,cur=0,intro=reduce?1:0;const t0=performance.now();
+function onScroll(){const max=document.documentElement.scrollHeight-innerHeight;const pr=max>0?scrollY/max:0;target=pr<.2?1:1+(pr-.2)/.8*4;
+  const idx=Math.round(pr*5);stages.forEach((s,i)=>s.classList.toggle('on',i+1===idx));bars.forEach((b,i)=>b.style.width=Math.max(0,Math.min(1,pr*5-i))*100+'%');
+  document.getElementById('hint').style.opacity=pr>.02?0:1;}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+function frame(now){const t=(now-t0)/1000;uni.uT.value=reduce?0:t;
+  if(reduce){cur=Math.round(target);}else{intro=Math.min(1,t/2.6);const want=Math.max(target,0)*Math.min(1,1)+0;cur+=( (target<1.001? intro*1: target) - cur)*(SNAP?1:.06);}
+  uni.uM.value=Math.min(cur,5.0);
+  mouse.lerp(mt,.05);
+  const m=uni.uM.value; const waveW=Math.max(0,1-Math.abs(m-3)*1.4);
+  const ry=reduce?0:Math.sin(t*.15)*.25+mouse.x*.45 + (m>3.6&&m<4.6?t*.25:0); const rx=(reduce?0:-mouse.y*.25)+waveW*.45;
+  group.rotation.y+=(ry-group.rotation.y)*.06; group.rotation.x+=(rx-group.rotation.x)*.06;
+  renderer.render(scene,camera); if(!reduce||!window.__once){window.__once=1;requestAnimationFrame(frame);} }
+requestAnimationFrame(frame);
+if(reduce)addEventListener('scroll',()=>requestAnimationFrame(frame));
+window.__ready=true;
+</script></body></html>

@@ -1,0 +1,75 @@
+<!doctype html><html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rakitin — P4 Vista explosionada</title><link rel="stylesheet" href="../lib/common.css">
+<style>
+section{height:100vh;position:relative;z-index:3;display:flex;align-items:center;padding:0 clamp(20px,6vw,96px);pointer-events:none}
+section .inner{pointer-events:auto;max-width:560px}
+.stage{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}.stage.on{opacity:1;transform:none}
+.stage .num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue);letter-spacing:.2em}
+.stage h2{font-weight:300;font-size:clamp(30px,3.4vw,48px);letter-spacing:-.02em;margin:14px 0}
+.stage p{color:var(--muted);font-weight:300;line-height:1.6;max-width:24em}
+.lbl{position:fixed;z-index:4;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:var(--blue);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+.lbl::before{content:"";position:absolute;right:100%;top:50%;width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(150,203,217,.8));margin-right:8px}
+.grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(rgba(150,203,217,.13) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse at 62% 50%,#000 20%,transparent 70%)}
+canvas.gl{z-index:1;background:transparent}
+@media (max-width:760px){section{align-items:flex-end;padding-bottom:12vh}.lbl{display:none}}
+</style></head><body style="background:#0d1224">
+<div class="grid"></div><canvas class="gl" id="c"></canvas>
+<header class="nav"><img src="../logo-blanco.svg" alt="Rakitin"><nav><a>Servicios</a><a>Sobre Rakitin</a><a>Eventos</a><a>Contacto</a></nav><span class="lang">ES · EN</span></header>
+<section><div class="inner">
+  <div class="eyebrow">Rakitin Group · México</div>
+  <h1 class="hero">Inteligencia artificial, robótica, ciencia de datos e <em>impresión 3D</em>.</h1>
+  <p class="lead">Convertimos datos en decisiones y decisiones en objetos reales.</p>
+  <div class="ctas"><a class="btn primary" href="#">Hablemos por WhatsApp →</a><a class="btn ghost" href="#">Ver servicios</a></div>
+</div></section>
+<section><div class="inner stage"><div class="num">INGENIERÍA</div><h2>Cada capa, pensada.</h2><p>Diseñamos, analizamos y fabricamos con datos en cada paso.</p></div></section>
+<section><div class="inner stage"><div class="num">RAKITIN</div><h2>Ideas que se pueden tocar.</h2><p>IA, robótica, datos e impresión 3D en un mismo equipo.</p></div></section>
+<div class="lbl" id="l0">CAPA 01 · BASE · 0.20 MM</div><div class="lbl" id="l1">CAPA 12 · RELLENO GIROIDE 18%</div><div class="lbl" id="l2">CAPA 24 · ACABADO SUPERIOR</div>
+<div class="scrollhint" id="hint">Desliza ↓</div><div class="proto-tag">PROTOTIPO P4 · VISTA EXPLOSIONADA</div>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const SNAP=location.search.includes('snap');
+
+import {SVGLoader} from 'three/addons/loaders/SVGLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, mobile=matchMedia('(max-width: 760px)').matches||matchMedia('(pointer: coarse)').matches;
+const BLUE=new THREE.Color('#96CBD9');
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+const scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.45;
+const camera=new THREE.PerspectiveCamera(28,1,.1,60);
+const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(-3,5,4);scene.add(dl);const rl=new THREE.DirectionalLight(BLUE,2);rl.position.set(4,2,-4);scene.add(rl);
+const svg=await new SVGLoader().loadAsync('../isotipo.svg');const shapes=svg.paths.flatMap(p=>SVGLoader.createShapes(p));
+const S=1.6/194,N=mobile?14:24,TH=.36/N;
+const geo=new THREE.ExtrudeGeometry(shapes,{depth:TH/S*.82,bevelEnabled:false,curveSegments:mobile?12:22});geo.scale(S,S,S);geo.center();geo.rotateX(Math.PI/2);
+const edges=new THREE.EdgesGeometry(geo,30);
+const root=new THREE.Group();scene.add(root);const layers=[];
+for(let i=0;i<N;i++){const t=i/(N-1);const g=new THREE.Group();
+ const m=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({color:new THREE.Color('#2a3a66').lerp(new THREE.Color('#bfe3ee'),t),metalness:.25,roughness:.42,clearcoat:.6,transparent:true,opacity:1}));
+ const e=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:BLUE,transparent:true,opacity:.0}));g.add(m,e);g.userData={m,e,i,t};root.add(g);layers.push(g);}
+// scanning plane
+const scan=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),new THREE.MeshBasicMaterial({color:BLUE,transparent:true,opacity:.06,side:THREE.DoubleSide,depthWrite:false}));scan.rotation.x=-Math.PI/2;root.add(scan);
+const scanEdge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.4,2.4)),new THREE.LineBasicMaterial({color:BLUE,transparent:true,opacity:.5}));scanEdge.rotation.x=-Math.PI/2;root.add(scanEdge);
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}addEventListener('resize',resize);resize();
+const mouse=new THREE.Vector2(),mt=new THREE.Vector2();addEventListener('pointermove',e=>mt.set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5));
+let target=0,cur=0;const stages=[...document.querySelectorAll('.stage')];
+function onScroll(){const max=document.documentElement.scrollHeight-innerHeight;target=max>0?scrollY/max:0;const idx=Math.round(target*2);stages.forEach((s,i)=>s.classList.toggle('on',i+1===idx));document.getElementById('hint').style.opacity=target>.02?0:1;}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const ss=(a,b,x)=>{const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const lbls=[0,1,2].map(i=>document.getElementById('l'+i));const lblLayer=[0,Math.floor(N/2),N-1];const v=new THREE.Vector3();
+const t0=performance.now();
+function frame(now){const t=reduce?0:(now-t0)/1000;cur+=(target-cur)*(reduce||SNAP?1:.07);const p=reduce?.5:cur;
+ const ex=ss(.05,.5,p)*(1-ss(.7,.98,p)); const intro=reduce?1:ss(.2,2.4,t);
+ mouse.lerp(mt,.05);
+ layers.forEach(g=>{const {i,t:lt,m,e}=g.userData;const build=THREE.MathUtils.clamp(intro*N-i,0,1);
+  const y=i*TH+ex*(i*TH*3.4)+ (1-build)*.6; g.position.y=y-(N*TH*(1+ex*3.4))/2; g.scale.setScalar(1);
+  m.material.opacity=build*(1-ex*.55);e.material.opacity=.15+ex*.75*(i%3==0?1:.4);g.rotation.y=ex*(i/N-.5)*.5;g.visible=build>0;});
+ const face=ss(.72,.98,p);const scanY=ss(0,1,(t%4)/4);scan.position.y=(-.5+scanY)*N*TH*(1+ex*3.4);scanEdge.position.y=scan.position.y;scan.material.opacity=(.05*ex+.02)*(1-face);scanEdge.material.opacity=.45*ex;
+ root.rotation.x=face*Math.PI/2*.95;
+ root.rotation.y=(reduce?.6:t*.12+.6)*(1-face)+mouse.x*.5;root.rotation.z=0;
+ root.position.set(mobile?0:1.2,mobile?1.25:0,0);root.scale.setScalar(mobile?.62:1);
+ camera.position.set(0,2.6*(1-face)+.3*face-mouse.y*.4,7.6);camera.lookAt(mobile?0:-.15,mobile?.9:0,0);
+ lbls.forEach((l,k)=>{const g=layers[lblLayer[k]];g.getWorldPosition(v);v.x+=.95;v.project(camera);l.style.left=((v.x+1)/2*innerWidth+80)+'px';l.style.top=((1-v.y)/2*innerHeight-7)+'px';l.style.opacity=ex>.6?1:0;});
+ renderer.render(scene,camera);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>

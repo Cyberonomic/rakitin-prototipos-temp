@@ -1,0 +1,84 @@
+<!doctype html><html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rakitin — P3 Distorsión líquida</title><link rel="stylesheet" href="../lib/common.css">
+<style>
+section{height:110vh;position:relative;z-index:3;display:flex;align-items:center;padding:0 clamp(20px,6vw,96px);pointer-events:none}
+section .inner{pointer-events:auto;max-width:600px}
+.stage{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}.stage.on{opacity:1;transform:none}
+.stage .num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue);letter-spacing:.2em}
+.stage h2{font-weight:300;font-size:clamp(30px,3.6vw,52px);letter-spacing:-.02em;margin:14px 0}
+.stage p{color:var(--muted);font-weight:300;line-height:1.6;max-width:26em}
+.shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(13,18,36,.85) 0%,rgba(13,18,36,.35) 45%,transparent 70%)}
+@media (max-width:760px){section{align-items:flex-end;padding-bottom:14vh}.shade{background:linear-gradient(0deg,rgba(13,18,36,.95) 0%,rgba(13,18,36,.6) 45%,transparent 75%)}}
+</style></head><body>
+<canvas class="gl" id="c"></canvas><div class="shade"></div>
+<header class="nav"><img src="../logo-blanco.svg" alt="Rakitin"><nav><a>Servicios</a><a>Sobre Rakitin</a><a>Eventos</a><a>Contacto</a></nav><span class="lang">ES · EN</span></header>
+<section><div class="inner">
+  <div class="eyebrow">Rakitin Group · México</div>
+  <h1 class="hero">Inteligencia artificial, robótica, ciencia de datos e <em>impresión 3D</em>.</h1>
+  <p class="lead">Convertimos datos en decisiones y decisiones en objetos reales.</p>
+  <div class="ctas"><a class="btn primary" href="#">Hablemos por WhatsApp →</a><a class="btn ghost" href="#">Ver servicios</a></div>
+</div></section>
+<section><div class="inner stage"><div class="num">01 — 02 / IA Y ROBÓTICA</div><h2>Máquinas que entienden su entorno.</h2><p>Modelos de IA y automatización física trabajando juntos.</p></div></section>
+<section><div class="inner stage"><div class="num">03 / CIENCIA DE DATOS</div><h2>Del dato disperso a la decisión.</h2><p>Indicadores claros sobre información confiable.</p></div></section>
+<section><div class="inner stage"><div class="num">04 / IMPRESIÓN 3D</div><h2>De la idea a la pieza.</h2><p>Prototipos y piezas finales, capa por capa.</p></div></section>
+<div class="scrollhint" id="hint">Desliza ↓</div><div class="proto-tag">PROTOTIPO P3 · DISTORSIÓN LÍQUIDA</div>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const SNAP=location.search.includes('snap');
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, mobile=matchMedia('(max-width: 760px)').matches;
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
+const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const L=new THREE.TextureLoader();const tex=await Promise.all(['robot','data','print'].map(n=>L.loadAsync('../assets/'+n+'.jpg')));
+tex.forEach(t=>{t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearFilter;});
+const U={uA:{value:tex[0]},uB:{value:tex[1]},uF:{value:0},uT:{value:0},uRes:{value:new THREE.Vector2()},uImg:{value:new THREE.Vector2(1280,720)},
+ uMouse:{value:new THREE.Vector2(.5,.5)},uMV:{value:0},uVel:{value:0},uFocus:{value:mobile?.72:.5},uSeed:{value:0}};
+const mat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D uA,uB;uniform float uF,uT,uMV,uVel,uFocus,uSeed;uniform vec2 uRes,uImg,uMouse;
+float h(float n){return fract(sin(n)*43758.5453);}
+float noise(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i+uSeed),h(i+1.+uSeed),f);}
+vec2 cover(vec2 uv){float sr=uRes.x/uRes.y,ir=uImg.x/uImg.y;vec2 s=sr>ir?vec2(1.,ir/sr):vec2(sr/ir,1.);vec2 o=vec2(sr>ir?0.:(1.-s.x)*uFocus,(1.-s.y)*.5);return uv*s+o;}
+void main(){vec2 uv=vUv;
+ // cursor liquid lens
+ vec2 asp=vec2(uRes.x/uRes.y,1.);vec2 d=(uv-uMouse)*asp;float r=length(d);
+ float ring=sin(r*38.-uT*5.)*exp(-r*7.)*.012*uMV; uv+=normalize(d+1e-5)/asp*ring; uv+= (uMouse-uv)*exp(-r*r*40.)*.06*uMV;
+ float yt=1.-uv.y; float x=uv.x*uRes.x/uRes.y;
+ float n=noise(x*4.5)*.6+noise(x*10.)*.3+noise(x*21.)*.1; // drip profile
+ float F=uF*1.75-n*.6-.05; float D=max(F,0.);
+ float below=yt-F;
+ float drag=D*pow(1.-clamp(below/.55,0.,1.),2.2);
+ vec2 ua=vec2(uv.x,1.-(yt-drag*.9)); ua.y-=uVel*.04*sin(uv.x*20.+uT);
+ vec3 A=texture2D(uA,cover(ua)).rgb; 
+ // stretched liquid streaks
+ A=mix(A,A*vec3(.55,.62,.8),clamp(drag*2.,0.,.6));
+ vec2 ub=uv+vec2(0.,(1.-uF)*.08*(1.-yt)); vec3 B=texture2D(uB,cover(ub)).rgb*(0.7+.3*smoothstep(0.,.6,uF));
+ float edge=smoothstep(0.,.004,below);
+ // meniscus: dark thick band + glossy highlight
+ float band=smoothstep(.0,.025,below)*(1.-smoothstep(.025,.09,below));
+ vec3 col=mix(B,A,edge);
+ col=mix(col,vec3(.03,.045,.09),band*.85*step(.001,uF)*step(uF,.999));
+ float spec=exp(-pow((below-.012)/.006,2.))*step(.001,uF)*step(uF,.999);
+ col+=vec3(.59,.8,.85)*spec*.9;
+ float vig=smoothstep(1.25,.35,length((vUv-.5)*vec2(1.2,1.)));col*=mix(.75,1.,vig);
+ col+=(h(dot(vUv*uRes,vec2(12.9898,78.233))+uT)-.5)*.025; // film grain
+ gl_FragColor=vec4(col,1.);}`});
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
+function resize(){renderer.setSize(innerWidth,innerHeight,false);U.uRes.value.set(innerWidth,innerHeight);}addEventListener('resize',resize);resize();
+const m=new THREE.Vector2(.5,.5),mt=new THREE.Vector2(.5,.5);let mv=0,lastMove=0;
+addEventListener('pointermove',e=>{const nx=e.clientX/innerWidth,ny=1-e.clientY/innerHeight;mv=Math.min(1,mv+Math.hypot(nx-mt.x,ny-mt.y)*6);mt.set(nx,ny);});
+const stages=[...document.querySelectorAll('.stage')];let target=0,cur=0,lastY=scrollY,vel=0;
+function onScroll(){const max=document.documentElement.scrollHeight-innerHeight;const pr=max>0?scrollY/max:0;
+ target=Math.max(0,Math.min(2,(pr-.2)/.8*2.3));const idx=Math.round(pr*3);stages.forEach((s,i)=>s.classList.toggle('on',i+1===idx));document.getElementById('hint').style.opacity=pr>.02?0:1;}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const t0=performance.now();
+function frame(now){const t=(now-t0)/1000;
+ if(reduce){cur=Math.round(target);}else cur+=(target-cur)*(SNAP?1:.07);
+ vel+=((scrollY-lastY)*.02-vel)*.1;lastY=scrollY;
+ const k=Math.min(Math.floor(cur),1),f=Math.min(1,cur-k);U.uA.value=tex[k];U.uB.value=tex[Math.min(k+1,2)];U.uF.value=reduce?0:f;U.uSeed.value=k*7.1;
+ if(reduce){U.uA.value=tex[Math.min(Math.round(cur),2)];}
+ m.lerp(mt,.12);U.uMouse.value.copy(m);mv*=.96;U.uMV.value=reduce?0:mv;U.uVel.value=reduce?0:Math.max(-1,Math.min(1,vel));U.uT.value=t;
+ renderer.render(scene,camera);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>
