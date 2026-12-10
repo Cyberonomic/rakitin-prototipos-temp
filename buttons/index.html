@@ -1,0 +1,122 @@
+<!doctype html><html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rakitin — Ideas de botones CTA</title><link rel="stylesheet" href="../lib/common.css">
+<style>
+body{padding:110px clamp(16px,4vw,56px) 60px;background:#0d1224}
+h1{font-weight:300;font-size:clamp(28px,3vw,42px);letter-spacing:-.02em;margin:14px 0 8px}
+.sub{color:var(--muted);font-weight:300;margin-bottom:34px;max-width:46em;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.card{position:relative;height:330px;border-radius:18px;background:radial-gradient(ellipse at 50% 60%,#18213d 0%,#111832 70%);border:1px solid rgba(150,203,217,.1);overflow:hidden;cursor:none}
+.card canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.card .goo{filter:url(#goo)}
+.meta{position:absolute;left:20px;top:18px;z-index:3}
+.meta .tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--blue)}
+.meta .name{font-size:18px;font-weight:400;margin-top:6px}
+.meta .desc{font-size:13px;color:var(--muted);font-weight:300;margin-top:4px;max-width:30em}
+.cta{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);z-index:2;border:0;font-family:Outfit,sans-serif;font-size:16px;letter-spacing:.01em;padding:17px 32px;border-radius:99px;display:inline-flex;align-items:center;gap:10px;cursor:none;overflow:hidden;transition:color .4s,box-shadow .4s,background .4s}
+.cta span{position:relative;z-index:2}
+.cta canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.b-ai{background:#0d1224;color:var(--grey);border:1px solid rgba(150,203,217,.45)}
+.card.on .b-ai{box-shadow:0 0 0 1px var(--blue),0 0 40px rgba(150,203,217,.35);color:#fff}
+.b-rb{background:var(--grey);color:var(--navy)}
+.card.on .b-rb{background:#fff}
+.b-dt{background:#0d1224;color:var(--blue);border:1px solid rgba(150,203,217,.45)}
+.card.on .b-dt{color:#fff;box-shadow:0 0 30px rgba(150,203,217,.25)}
+.b-pr{background:transparent;color:var(--grey)}
+.b-wa{background:transparent;color:var(--navy);font-weight:500}
+.dot{position:absolute;width:10px;height:10px;border-radius:50%;border:1px solid var(--blue);transform:translate(-50%,-50%);z-index:5;pointer-events:none;opacity:0;transition:opacity .2s}
+.card.in .dot{opacity:1}
+svg.defs{position:absolute;width:0;height:0}
+@media (prefers-reduced-motion:reduce){.card canvas{display:none}}
+</style></head><body>
+<svg class="defs"><defs><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>
+<header class="nav"><img src="../logo-blanco.svg" alt="Rakitin"><nav><a>Prototipos de botones</a></nav><span class="lang">ES · EN</span></header>
+<div class="eyebrow">Ideas de interacción · CTA / WhatsApp</div>
+<h1>Botones con identidad Rakitin</h1>
+<p class="sub">Cinco ideas inspiradas en el efecto “Venom” (tentáculos que siguen al cursor), reinterpretadas con nuestras cuatro líneas: IA, robótica, ciencia de datos e impresión 3D. Pasa el cursor por cada tarjeta.</p>
+<div class="grid">
+ <div class="card" data-k="ai"><div class="meta"><div class="tag">01 · IA</div><div class="name">Sinapsis</div><div class="desc">Neuronas aparecen alrededor del botón y se conectan con el cursor; los impulsos viajan por las conexiones.</div></div><canvas></canvas><button class="cta b-ai"><span>Agenda una llamada →</span></button><i class="dot"></i></div>
+ <div class="card" data-k="rb"><div class="meta"><div class="tag">02 · ROBÓTICA</div><div class="name">Cable articulado</div><div class="desc">Un brazo-cable con articulaciones sale del botón y sigue al cursor con física de resorte, con pinza al final.</div></div><canvas></canvas><button class="cta b-rb"><span>Hablemos de tu proyecto</span></button><i class="dot"></i></div>
+ <div class="card" data-k="dt"><div class="meta"><div class="tag">03 · CIENCIA DE DATOS</div><div class="name">Fibra óptica</div><div class="desc">El botón se llena de un flujo binario y tres fibras ópticas llevan pulsos de luz hasta el cursor.</div></div><canvas></canvas><button class="cta b-dt"><canvas></canvas><span>Solicita un diagnóstico</span></button><i class="dot"></i></div>
+ <div class="card" data-k="pr"><div class="meta"><div class="tag">04 · IMPRESIÓN 3D</div><div class="name">Filamento</div><div class="desc">El botón se imprime capa por capa con una boquilla luminosa; un filamento líquido se estira hacia el cursor.</div></div><canvas class="goo"></canvas><canvas></canvas><button class="cta b-pr"><canvas></canvas><span>Cotiza tu pieza</span></button><i class="dot"></i></div>
+ <div class="card" data-k="wa" style="grid-column:1/-1"><div class="meta"><div class="tag">05 · WHATSAPP</div><div class="name">Gota viva</div><div class="desc">Versión de marca del efecto Venom: el botón es líquido y lanza gotas que se estiran hacia el cursor.</div></div><canvas class="goo"></canvas><button class="cta b-wa"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="#171E36" style="vertical-align:-3px;margin-right:6px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>Escríbenos por WhatsApp</span></button><i class="dot"></i></div>
+</div>
+<div class="proto-tag">PROTOTIPO · BOTONES</div>
+<script>
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const DPR=Math.min(devicePixelRatio,2);const BLUE='150,203,217';
+const cards=[...document.querySelectorAll('.card')].map(el=>{const cvs=[...el.querySelectorAll(':scope > canvas')];const btn=el.querySelector('.cta');const inner=btn.querySelector('canvas');
+ const s={el,k:el.dataset.k,cvs,btn,inner,ctx:cvs.map(c=>c.getContext('2d')),ictx:inner&&inner.getContext('2d'),mx:0,my:0,tx:0,ty:0,h:0,on:false,hoverT:0,dot:el.querySelector('.dot'),chain:[],blobs:[],nodes:[]};
+ el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();s.tx=e.clientX-r.left;s.ty=e.clientY-r.top;s.on=true;el.classList.add('in');});
+ el.addEventListener('pointerleave',()=>{s.on=false;el.classList.remove('in');});
+ el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){const r=el.getBoundingClientRect();s.tx=e.clientX-r.left;s.ty=e.clientY-r.top-90;s.on=true;clearTimeout(s.to);s.to=setTimeout(()=>s.on=false,2200);}});
+ return s;});
+function size(){cards.forEach(s=>{const r=s.el.getBoundingClientRect();s.W=r.width;s.H=r.height;s.cvs.forEach(c=>{c.width=r.width*DPR;c.height=r.height*DPR});if(s.inner){const b=s.btn.getBoundingClientRect();s.inner.width=b.width*DPR;s.inner.height=b.height*DPR;}
+ const b=s.btn.getBoundingClientRect();s.b={x:b.left-r.left,y:b.top-r.top,w:b.width,h:b.height,cx:b.left-r.left+b.width/2,cy:b.top-r.top+b.height/2};
+ if(s.k==='ai'){s.nodes=[];for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,rr=1+Math.random()*.9;s.nodes.push({x:s.b.cx+Math.cos(a)*(s.b.w/2+30)*rr,y:s.b.cy+Math.sin(a)*(s.b.h/2+34)*rr,d:Math.random()})}}
+ s.chain=[];for(let i=0;i<16;i++)s.chain.push({x:s.b.x+s.b.w-24,y:s.b.y,px:s.b.x+s.b.w-24,py:s.b.y});});}
+addEventListener('resize',size);size();
+const near=(s)=>{const dx=Math.max(s.b.x-s.mx,0,s.mx-(s.b.x+s.b.w)),dy=Math.max(s.b.y-s.my,0,s.my-(s.b.y+s.b.h));return Math.hypot(dx,dy)};
+function pill(c,x,y,w,h){const r=h/2;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+let T=0;
+function draw(s,dt){const c=s.ctx[0];c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,s.W,s.H);s.ctx.slice(1).forEach(x=>{x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,s.W,s.H)});
+ s.mx+=(s.tx-s.mx)*.25;s.my+=(s.ty-s.my)*.25;s.dot.style.left=s.mx+'px';s.dot.style.top=s.my+'px';
+ const want=s.on&&!reduce?1:0;s.h+=(want-s.h)*.08;s.hoverT=s.on?s.hoverT+dt:Math.max(0,s.hoverT-dt*2);s.el.classList.toggle('on',s.h>.3);
+ const b=s.b,h=s.h;
+ if(s.k==='ai'){ // synapses
+  const ns=s.nodes;c.lineWidth=1;
+  ns.forEach((n,i)=>{const a=Math.max(0,Math.min(1,h*1.6-n.d*.6));if(a<=0)return;const wob=Math.sin(T*1.3+i)*3;const nx=n.x+wob,ny=n.y+Math.cos(T+i)*3;n.cx=nx;n.cy=ny;n.a=a;
+   const ex=Math.max(b.x+b.h/2,Math.min(b.x+b.w-b.h/2,nx)),ey=b.cy;c.strokeStyle=`rgba(${BLUE},${.25*a})`;c.beginPath();c.moveTo(nx,ny);c.lineTo(ex,ey+(ny>ey?b.h/2:-b.h/2));c.stroke();});
+  for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const A=ns[i],B=ns[j];if(!A.a||!B.a)continue;const d=Math.hypot(A.cx-B.cx,A.cy-B.cy);if(d<90){c.strokeStyle=`rgba(${BLUE},${.3*(1-d/90)*Math.min(A.a,B.a)})`;c.beginPath();c.moveTo(A.cx,A.cy);c.lineTo(B.cx,B.cy);c.stroke();}}
+  const sorted=ns.filter(n=>n.a).map(n=>({n,d:Math.hypot(n.cx-s.mx,n.cy-s.my)})).sort((x,y)=>x.d-y.d).slice(0,4);
+  sorted.forEach(({n},k)=>{const g=c.createLinearGradient(n.cx,n.cy,s.mx,s.my);g.addColorStop(0,`rgba(${BLUE},${.7*h})`);g.addColorStop(1,`rgba(255,255,255,${.9*h})`);c.strokeStyle=g;c.lineWidth=1.2;c.beginPath();c.moveTo(n.cx,n.cy);
+   const mx=(n.cx+s.mx)/2+Math.sin(T*2+k)*14,my=(n.cy+s.my)/2+Math.cos(T*2+k)*14;c.quadraticCurveTo(mx,my,s.mx,s.my);c.stroke();
+   const p=(T*1.2+k*.27)%1,q=1-p;const px=q*q*n.cx+2*q*p*mx+p*p*s.mx,py=q*q*n.cy+2*q*p*my+p*p*s.my;c.fillStyle=`rgba(255,255,255,${h})`;c.shadowColor='#96CBD9';c.shadowBlur=12;c.beginPath();c.arc(px,py,2.2,0,7);c.fill();c.shadowBlur=0;});
+  ns.forEach(n=>{if(!n.a)return;c.fillStyle=`rgba(${BLUE},${n.a})`;c.shadowColor='#96CBD9';c.shadowBlur=10*n.a;c.beginPath();c.arc(n.cx,n.cy,1.6+n.d*2.2,0,7);c.fill();c.shadowBlur=0;});
+  if(h>.05){c.fillStyle=`rgba(255,255,255,${h})`;c.shadowColor='#fff';c.shadowBlur=16;c.beginPath();c.arc(s.mx,s.my,3.5,0,7);c.fill();c.shadowBlur=0;}
+ }
+ if(s.k==='rb'){ // articulated cable, verlet
+  const ch=s.chain,n=ch.length;const ax=b.x+b.w-26,ay=b.y+4;const ex=ax+(s.mx-ax)*h,ey=ay+(s.my-ay)*h;
+  const seg=Math.max(2,Math.hypot(ex-ax,ey-ay)/(n-1)*1.08);
+  ch.forEach((p,i)=>{if(i==0||i==n-1)return;const vx=(p.x-p.px)*.9,vy=(p.y-p.py)*.9;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+.35;});
+  ch[0].x=ax;ch[0].y=ay;ch[n-1].x=ex;ch[n-1].y=ey;
+  for(let it=0;it<14;it++){for(let i=0;i<n-1;i++){const A=ch[i],B=ch[i+1];const dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,df=(d-seg)/d*.5;if(i>0){A.x+=dx*df;A.y+=dy*df;}if(i+1<n-1){B.x-=dx*df;B.y-=dy*df;}}}
+  if(h>.02){c.lineCap='round';c.lineJoin='round';
+   c.strokeStyle='#0a0f1e';c.lineWidth=11;c.beginPath();ch.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();
+   c.strokeStyle='#d9e2ea';c.lineWidth=8;c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.save();c.translate(-1.5,-1.5);c.stroke();c.restore();
+   c.strokeStyle=`rgba(${BLUE},.95)`;c.lineWidth=1;c.setLineDash([2,10]);c.lineDashOffset=-T*30;c.beginPath();ch.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.setLineDash([]);
+   for(let i=3;i<n-1;i+=4){const p=ch[i];c.fillStyle='#1c2236';c.beginPath();c.arc(p.x,p.y,7.5,0,7);c.fill();c.strokeStyle='#96CBD9';c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,4.5,0,7);c.stroke();}
+   const L=ch[n-1],P=ch[n-2];const ang=Math.atan2(L.y-P.y,L.x-P.x);c.save();c.translate(L.x,L.y);c.rotate(ang);c.fillStyle='#1c2236';c.fillRect(-6,-9,12,18);const open=4+Math.sin(T*3)*2;
+   c.fillStyle='#d9e2ea';c.fillRect(5,-open-7,14,4);c.fillRect(5,open+3,14,4);c.fillStyle='#96CBD9';c.fillRect(-2,-9,2,18);c.restore();
+   c.fillStyle='#1c2236';c.beginPath();c.arc(ax,ay,9,0,7);c.fill();c.strokeStyle='#96CBD9';c.lineWidth=2;c.beginPath();c.arc(ax,ay,5,0,7);c.stroke();}
+ }
+ if(s.k==='dt'){ // binary fill + optical fibers
+  const ic=s.ictx;ic.setTransform(DPR,0,0,DPR,0,0);ic.clearRect(0,0,b.w,b.h);ic.font='10px JetBrains Mono, monospace';
+  for(let col=0;col<b.w/9;col++){const sp=30+((col*37)%23)*3;for(let r=-1;r<6;r++){const y=((r*12+T*sp+col*7)%(b.h+12))-6;const a=h*(.15+.35*((col*13+r*7)%5)/5);ic.fillStyle=`rgba(${BLUE},${a})`;ic.fillText(((col*7+r*3+Math.floor(T*6+col))%3)?'1':'0',col*9+2,y);}}
+  if(h>.02){const starts=[[b.x+b.w*.25,b.y],[b.x+b.w*.5,b.y],[b.x+b.w*.75,b.y]];c.lineCap='round';
+   starts.forEach(([sx,sy],k)=>{const tx=sx+(s.mx-sx)*h,ty=sy+(s.my-sy)*h;const c1x=sx+Math.sin(T*1.5+k)*30,c1y=sy-60*h,c2x=tx+Math.cos(T*1.2+k*2)*40,c2y=ty+50*h;
+    c.strokeStyle=`rgba(${BLUE},${.18*h})`;c.lineWidth=5;c.beginPath();c.moveTo(sx,sy);c.bezierCurveTo(c1x,c1y,c2x,c2y,tx,ty);c.stroke();
+    c.strokeStyle=`rgba(${BLUE},${.7*h})`;c.lineWidth=1.2;c.stroke();
+    c.strokeStyle=`rgba(255,255,255,${h})`;c.lineWidth=2.4;c.shadowColor='#96CBD9';c.shadowBlur=14;c.setLineDash([6,48]);c.lineDashOffset=-T*140-k*20;c.stroke();c.setLineDash([]);c.shadowBlur=0;});
+   c.fillStyle=`rgba(255,255,255,${h})`;c.shadowColor='#96CBD9';c.shadowBlur=18;c.beginPath();c.arc(s.mx,s.my,4,0,7);c.fill();c.shadowBlur=0;}
+ }
+ if(s.k==='pr'){ // printed layers + liquid filament (goo)
+  const goo=s.ctx[0],top=s.ctx[1];goo.fillStyle='#1d2742';pill(goo,b.x,b.y,b.w,b.h);goo.fill();
+  const ic=s.ictx;ic.setTransform(DPR,0,0,DPR,0,0);ic.clearRect(0,0,b.w,b.h);const LH=4,NL=Math.ceil(b.h/LH);const prog=Math.min(1,s.hoverT/1.1)*NL;
+  for(let i=0;i<NL;i++){const f=Math.max(0,Math.min(1,prog-i));if(f<=0)break;const y=b.h-(i+1)*LH;ic.fillStyle=i%2?'rgba(150,203,217,.85)':'rgba(130,188,205,.85)';ic.fillRect(0,y+.5,b.w*f,LH-1);
+   if(f<1){ic.fillStyle='#fff';ic.shadowColor='#bff';ic.shadowBlur=10;ic.fillRect(b.w*f-6,y,6,LH);ic.shadowBlur=0;
+    top.fillStyle='#c9a46a';const nx=b.x+b.w*f,ny=b.y+y;top.beginPath();top.moveTo(nx-7,ny-14);top.lineTo(nx+7,ny-14);top.lineTo(nx,ny-2);top.closePath();top.fill();top.fillStyle='#2a3350';top.fillRect(nx-10,ny-30,20,16);}}
+  s.btn.style.color=prog>NL*.55?'#171E36':'#F2F2F2';
+  if(h>.02){const sx=b.cx,sy=b.y+2;const tx=sx+(s.mx-sx)*h,ty=sy+(s.my-sy)*h;goo.fillStyle='#96CBD9';const n=22;for(let i=0;i<=n;i++){const t=i/n;const x=sx+(tx-sx)*t+Math.sin(t*6+T*3)*8*t*(1-t)*4,y=sy+(ty-sy)*t-Math.sin(t*Math.PI)*30*h;const r=(10-6*t+ (i==n?6:0))*h;goo.beginPath();goo.arc(x,y,Math.max(0,r),0,7);goo.fill();}
+   goo.beginPath();goo.arc(sx,sy+4,14*h,0,7);goo.fill();}
+ }
+ if(s.k==='wa'){ // venom-like gooey blob
+  const goo=s.ctx[0];goo.fillStyle='#96CBD9';const wob=h*3*Math.sin(T*4);pill(goo,b.x-wob,b.y-wob*.5,b.w+wob*2,b.h+wob);goo.fill();
+  if(!s.blobs.length)for(let i=0;i<4;i++)s.blobs.push({x:b.cx,y:b.cy,vx:0,vy:0});
+  const d=near(s),pull=h*Math.max(0,1-d/260);
+  s.blobs.forEach((p,i)=>{const k=(i+1)/4;const tx=b.cx+(s.mx-b.cx)*k*pull*1.0,ty=b.cy+(s.my-b.cy)*k*pull*1.0;p.vx+=(tx-p.x)*(.05+.03*i);p.vy+=(ty-p.y)*(.05+.03*i);p.vx*=.82;p.vy*=.82;p.x+=p.vx;p.y+=p.vy;
+   const r=(26-i*4)*Math.max(.25,pull)+3;goo.beginPath();goo.arc(p.x,p.y,r,0,7);goo.fill();
+   if(i<3){const q=s.blobs[i+1]||p;const n=6;for(let j=1;j<n;j++){const t=j/n;goo.beginPath();goo.arc(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t,r*.6*(1-t*.4),0,7);goo.fill();}}});
+  const l=s.blobs[0];for(let j=1;j<6;j++){const t=j/6;goo.beginPath();goo.arc(b.cx+(l.x-b.cx)*t,b.cy+(l.y-b.cy)*t,18*Math.max(.3,pull),0,7);goo.fill();}
+ }
+}
+let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;cards.forEach(s=>draw(s,dt));requestAnimationFrame(loop);}requestAnimationFrame(loop);
+</script></body></html>
